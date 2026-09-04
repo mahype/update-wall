@@ -90,6 +90,22 @@ APP_URL=https://your-domain.com
 
 Then open `/install` in the browser, fill out the form, and you're done.
 
+### Behind a Reverse Proxy
+
+When the app runs behind a reverse proxy that terminates TLS (nginx, Traefik, Nginx Proxy
+Manager, Docker setups), the proxy talks to the app via plain HTTP. The app trusts the
+proxy's `X-Forwarded-Proto` / `X-Forwarded-Host` headers by default (`TRUSTED_PROXIES=*`),
+so generated URLs, asset links and redirects use `https://` and the public host — without
+this, browsers block the CSS/JS as mixed content and redirects after login point to `http://`.
+
+Restrict it to your proxy's address(es) if the app is reachable without a proxy:
+
+```
+TRUSTED_PROXIES=10.0.0.4,172.16.0.0/12
+```
+
+Set `TRUSTED_PROXIES=false` to disable header trust entirely.
+
 ### Set Up Cron Job
 
 ```
