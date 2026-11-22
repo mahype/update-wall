@@ -12,8 +12,9 @@ class SettingsController extends Controller
     {
         $notificationsEnabled = Setting::get(Setting::NOTIFICATIONS_ENABLED, '1') === '1';
         $notifyStatuses       = Setting::getJson(Setting::NOTIFICATIONS_STATUSES, ['security', 'error', 'updates']);
+        $apiUrl               = url('/api/v1/report');
 
-        return view('admin.settings.index', compact('notificationsEnabled', 'notifyStatuses'));
+        return view('admin.settings.index', compact('notificationsEnabled', 'notifyStatuses', 'apiUrl'));
     }
 
     public function update(Request $request)
