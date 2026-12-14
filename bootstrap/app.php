@@ -13,6 +13,16 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->encryptCookies(except: ['dashboard_per_page']);
+
+        // Honour X-Forwarded-* headers from reverse proxies (nginx, Traefik, Nginx Proxy Manager, ...)
+        // so that generated URLs and redirects use the public scheme/host instead of the upstream's.
+        // TRUSTED_PROXIES: comma-separated IPs/CIDRs, "*" for all (default), empty/"false" to disable.
+        $trustedProxies = env('TRUSTED_PROXIES', '*');
+        if ($trustedProxies !== null && $trustedProxies !== '' && $trustedProxies !== false && $trustedProxies !== 'false') {
+            $middleware->trustProxies(
+                at: $trustedProxies === '*' ? '*' : array_map('trim', explode(',', $trustedProxies)),
+            );
+        }
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(function ($request, $e) {
